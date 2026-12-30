@@ -1,0 +1,131 @@
+openapi: 3.0.3
+info:
+  title: Learning Datasource Server
+  version: 0.1.0
+servers:
+  - url: http://127.0.0.1:3001
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      security: []
+      responses:
+        '200':
+          description: Process alive, plain text ok
+          content:
+            text/plain:
+              schema:
+                type: string
+  /api/datasources:
+    get:
+      parameters:
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+        - name: offset
+          in: query
+          schema: {type: integer, minimum: 0, maximum: 100000, default: 0}
+      responses:
+        '200':
+          description: Data sources
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/DatasourceResp'}
+        '400': {description: Invalid page}
+        '401': {description: Unauthorized}
+        '500': {description: Database operation failed}
+    post:
+      requestBody: {$ref: '#/components/requestBodies/Datasource'}
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DatasourceResp'}
+        '400': {description: Invalid input}
+        '401': {description: Unauthorized}
+        '409': {description: Name conflict}
+        '500': {description: Database operation failed}
+  /api/datasources/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: integer, format: int64}
+    get:
+      responses:
+        '200':
+          description: Detail
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DatasourceResp'}
+        '401': {description: Unauthorized}
+        '404': {description: Not found}
+        '500': {description: Database operation failed}
+    put:
+      requestBody: {$ref: '#/components/requestBodies/Datasource'}
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DatasourceResp'}
+        '400': {description: Invalid input}
+        '401': {description: Unauthorized}
+        '404': {description: Not found}
+        '409': {description: Conflict}
+        '500': {description: Database operation failed}
+    delete:
+      responses:
+        '204': {description: Deleted}
+        '401': {description: Unauthorized}
+        '404': {description: Not found}
+        '500': {description: Database operation failed}
+  /api/datasources/{id}/test:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: integer, format: int64}
+    post:
+      responses:
+        '200':
+          description: Connection tested
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  connected: {type: boolean}
+        '401': {description: Unauthorized}
+        '404': {description: Not found}
+        '502': {description: Connection failed}
+        '500': {description: Database operation failed}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  requestBodies:
+    Datasource:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/DatasourceReq'}
+  schemas:
+    DatasourceReq:
+      type: object
+      required: [name, alias]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 100}
+        alias: {type: string, minLength: 1, maxLength: 100, example: demo}
+    DatasourceResp:
+      type: object
+      required: [id, name, alias]
+      properties:
+        id: {type: integer, format: int64}
+        name: {type: string}
+        alias: {type: string}

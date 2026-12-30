@@ -1,0 +1,14 @@
+[package]
+name = "learn-rust-native"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "learn_rust_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.27", features = ["extension-module", "abi3-py310"] }
+
+[workspace]

@@ -1,0 +1,11 @@
+[package]
+name = "rust-learning-exercises"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }
+futures-util = "0.3"
